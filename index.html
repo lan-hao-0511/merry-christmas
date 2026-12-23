@@ -441,7 +441,7 @@
     dropTimer = 0;
     deer.x = cx - treeR * 1.55; deer.y = baseY - 18; deer.vx = 0; deer.vy = 0; deer.phase = 0;
 
-    var total = W < 720 ? 560 : (W < 1150 ? 1050 : 1400);
+    var total = W < 720 ? 820 : (W < 1150 ? 1700 : 2250);
 
     // 各层半径
     var rads = [], sum = 0;
@@ -581,9 +581,9 @@
       musicStarted=true;
       if(musicToggle){musicToggle.textContent='♫ 音乐播放中';musicToggle.classList.add('on');}
     }).catch(function(){
+      musicStarted=false;
       if(musicToggle)musicToggle.textContent='♫ 点击开启音乐';
     });
-    musicStarted=true;
   }
   function updateHearts(dt){
     for (var i = hearts.length - 1; i >= 0; i--){
@@ -949,7 +949,7 @@
 
   /* ================= 尺寸 ================= */
   function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
     cv.width = Math.round(W * DPR);
@@ -1012,11 +1012,7 @@
 
   buildTiles();
   resize();
-  if(bgMusic) bgMusic.addEventListener('ended', function(){
-    bgMusic.currentTime=0;
-    startMusic();
-  });
-  startMusic();
+  // loop 由浏览器原生处理，避免 ended 回调与动画循环互相抢占。
 
   // 调试：?t=6.2&freeze=1 快进到第 6.2 秒并定格
   var jump = parseFloat((location.search.match(/[?&]t=([\d.]+)/) || [])[1]);
