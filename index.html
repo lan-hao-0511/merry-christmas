@@ -111,16 +111,18 @@
   .caption{
     position:fixed; left:50%; bottom:30px; transform:translateX(-50%); z-index:8;
     pointer-events:none; white-space:nowrap;
-    font-size:clamp(13px, 1.55vw, 20px); letter-spacing:.28em; padding-left:.28em;
-    font-weight:400; color:rgba(178,216,255,.70);
-    text-shadow:0 0 12px rgba(80,160,255,.30);
+    text-align:center; font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+    font-size:clamp(14px, 1.65vw, 22px); letter-spacing:.20em; padding-left:.20em;
+    font-weight:500; color:rgba(218,237,255,.78);
+    text-shadow:0 0 12px rgba(80,160,255,.34), 0 2px 18px rgba(0,0,0,.35);
     opacity:0; animation:capIn 1.6s ease .9s forwards;
   }
   .caption b{
-    font-weight:500; letter-spacing:.30em; color:#eaf6ff;
-    text-shadow:0 0 9px rgba(140,210,255,.85), 0 0 26px rgba(55,135,255,.55), 0 0 58px rgba(30,90,220,.38);
+    display:block; margin-top:7px; font-size:clamp(21px, 2.65vw, 36px);
+    font-weight:600; letter-spacing:.26em; padding-left:.26em; color:#ffe8a6;
+    text-shadow:0 0 8px rgba(255,244,190,.95), 0 0 24px rgba(255,176,66,.72), 0 3px 18px rgba(0,0,0,.45);
   }
-  .caption small{display:block;margin-top:8px;text-align:center;font-size:10px;letter-spacing:.34em;color:rgba(146,196,240,.42);font-weight:400}
+  .caption small{display:block;margin-top:9px;text-align:center;font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.30em;color:rgba(171,211,245,.48);font-weight:400}
   @keyframes capIn{
     from{opacity:0; transform:translateX(-50%) translateY(8px)}
     to{opacity:.96; transform:translateX(-50%) translateY(0)}
@@ -136,8 +138,8 @@
     .brand{left:16px;top:58px;font-size:9px}
     .season{right:16px;top:58px;font-size:9px;padding:6px 9px}
     .music-toggle{right:16px;bottom:18px;font-size:9px}
-    .caption{font-size:13px; letter-spacing:.14em; bottom:34px; padding-left:.14em}
-    .caption b{letter-spacing:.18em}
+    .caption{font-size:13px; letter-spacing:.12em; bottom:34px; padding-left:.12em}
+    .caption b{font-size:23px; letter-spacing:.18em; padding-left:.18em}
   }
 </style>
 </head>
@@ -167,7 +169,7 @@
 </div>
 
 <canvas id="scene"></canvas>
-<audio id="bgMusic" src="audio-merry-christmas.mp3" autoplay loop preload="auto" playsinline></audio>
+<audio id="bgMusic" src="audio-merry-christmas.m4a" autoplay loop preload="auto" playsinline></audio>
 <button class="music-toggle on" id="musicToggle" type="button">♫ 音乐播放中</button>
 <div class="vignette"></div>
 <div class="brand">winter light studio</div>
