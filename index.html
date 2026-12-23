@@ -164,6 +164,7 @@
 </div>
 
 <canvas id="scene"></canvas>
+<audio id="bgMusic" src="audio-merry-christmas.mp3" autoplay loop preload="auto"></audio>
 <div class="vignette"></div>
 <div class="brand">winter light studio</div>
 <div class="season">DEC · 2026</div>
@@ -417,6 +418,7 @@
   var gifts = [];
   var giftCore = null;
   var musicStarted = false, audioCtx = null, musicTimer = null;
+  var bgMusic = document.getElementById('bgMusic');
   var deer = {x:0,y:0,vx:0,vy:0,phase:0,follow:false,targetX:0,targetY:0};
   /* ================= 构建 ================= */
   function build(){
@@ -566,12 +568,11 @@
     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   }
   function startMusic(){
-    if(musicStarted)return; musicStarted=true;
-    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    var notes=[523.25,659.25,783.99,659.25,698.46,783.99,880,783.99,659.25,523.25,587.33,659.25];
-    var step=0;
-    function play(){var o=audioCtx.createOscillator(),gain=audioCtx.createGain();o.type='sine';o.frequency.value=notes[step++%notes.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.045,audioCtx.currentTime+.03);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.48);o.connect(gain);gain.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.5);}
-    play();musicTimer=setInterval(play,520);
+    if(!bgMusic)return;
+    bgMusic.volume=.42;
+    var attempt=bgMusic.play();
+    if(attempt&&attempt.catch)attempt.catch(function(){});
+    musicStarted=true;
   }
   function updateHearts(dt){
     for (var i = hearts.length - 1; i >= 0; i--){
@@ -995,6 +996,7 @@
 
   buildTiles();
   resize();
+  startMusic();
 
   // 调试：?t=6.2&freeze=1 快进到第 6.2 秒并定格
   var jump = parseFloat((location.search.match(/[?&]t=([\d.]+)/) || [])[1]);
