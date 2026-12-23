@@ -97,6 +97,8 @@
   .brand{position:fixed;left:22px;top:64px;z-index:8;pointer-events:none;display:flex;align-items:center;gap:10px;color:rgba(191,232,255,.68);font-size:10px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 0 18px rgba(75,170,255,.32)}
   .brand::before{content:"";width:7px;height:7px;border-radius:50%;background:#8bdcff;box-shadow:0 0 16px #4db8ff}
   .season{position:fixed;right:22px;top:64px;z-index:8;pointer-events:none;padding:7px 11px;border:1px solid rgba(137,207,255,.16);border-radius:999px;background:rgba(20,51,88,.20);color:rgba(178,220,255,.48);font-size:10px;letter-spacing:.16em;backdrop-filter:blur(10px)}
+  .music-toggle{position:fixed;right:22px;bottom:28px;z-index:10;border:1px solid rgba(151,215,255,.22);border-radius:999px;padding:9px 13px;background:rgba(10,25,48,.58);color:rgba(208,238,255,.78);font:10px/1 ui-monospace,monospace;letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(52,145,255,.12)}
+  .music-toggle.on{color:#ffe3a1;border-color:rgba(255,211,112,.38);box-shadow:0 0 24px rgba(255,174,74,.16)}
   .hint{
     position:fixed; left:50%; top:56px; transform:translateX(-50%); z-index:7;
     font-size:11px; letter-spacing:.22em; color:rgba(150,200,255,.34);
@@ -133,6 +135,7 @@
     .hint{bottom:72px}
     .brand{left:16px;top:58px;font-size:9px}
     .season{right:16px;top:58px;font-size:9px;padding:6px 9px}
+    .music-toggle{right:16px;bottom:18px;font-size:9px}
     .caption{font-size:13px; letter-spacing:.14em; bottom:34px; padding-left:.14em}
     .caption b{letter-spacing:.18em}
   }
@@ -165,6 +168,7 @@
 
 <canvas id="scene"></canvas>
 <audio id="bgMusic" src="audio-merry-christmas.mp3" autoplay loop preload="auto"></audio>
+<button class="music-toggle" id="musicToggle" type="button">♫ 开启音乐</button>
 <div class="vignette"></div>
 <div class="brand">winter light studio</div>
 <div class="season">DEC · 2026</div>
@@ -419,6 +423,7 @@
   var giftCore = null;
   var musicStarted = false, audioCtx = null, musicTimer = null;
   var bgMusic = document.getElementById('bgMusic');
+  var musicToggle = document.getElementById('musicToggle');
   var deer = {x:0,y:0,vx:0,vy:0,phase:0,follow:false,targetX:0,targetY:0};
   /* ================= 构建 ================= */
   function build(){
@@ -572,7 +577,12 @@
     bgMusic.volume=.42;
     bgMusic.loop=true;
     var attempt=bgMusic.play();
-    if(attempt&&attempt.catch)attempt.catch(function(){});
+    if(attempt&&attempt.then)attempt.then(function(){
+      musicStarted=true;
+      if(musicToggle){musicToggle.textContent='♫ 音乐播放中';musicToggle.classList.add('on');}
+    }).catch(function(){
+      if(musicToggle)musicToggle.textContent='♫ 点击开启音乐';
+    });
     musicStarted=true;
   }
   function updateHearts(dt){
@@ -993,6 +1003,14 @@
     if (hint) hint.classList.add('gone');
   });
   window.addEventListener('pointerleave', function(){deer.follow=false;pointerScreen.active=false;});
+  if(musicToggle) musicToggle.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(bgMusic.paused) startMusic();
+    else {bgMusic.pause();musicToggle.textContent='♫ 开启音乐';musicToggle.classList.remove('on');}
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='visible' && musicStarted && bgMusic.paused) startMusic();
+  });
   window.addEventListener('resize', resize);
 
   buildTiles();
