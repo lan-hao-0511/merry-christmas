@@ -168,7 +168,7 @@
 
 <canvas id="scene"></canvas>
 <audio id="bgMusic" src="audio-merry-christmas.mp3" autoplay loop preload="auto" playsinline></audio>
-<button class="music-toggle" id="musicToggle" type="button">♫ 开启音乐</button>
+<button class="music-toggle on" id="musicToggle" type="button">♫ 音乐播放中</button>
 <div class="vignette"></div>
 <div class="brand">winter light studio</div>
 <div class="season">DEC · 2026</div>
@@ -997,7 +997,6 @@
   window.addEventListener('pointerdown', function(e){
     triggerHeart(e.clientX, e.clientY);
     triggerGift(e.clientX,e.clientY);
-    if(bgMusic && bgMusic.paused) startMusic();
     pointerScreen.x=e.clientX; pointerScreen.y=e.clientY; pointerScreen.active=true;
     deer.follow=true; deer.targetX=e.clientX+(e.clientX<deer.x?30:-30); deer.targetY=e.clientY-14;
     if (hint) hint.classList.add('gone');
@@ -1012,6 +1011,8 @@
 
   buildTiles();
   resize();
+  // 默认尝试播放；若浏览器拦截自动播放，音乐按钮仍可独立开启。
+  startMusic();
   // loop 由浏览器原生处理，避免 ended 回调与动画循环互相抢占。
 
   // 调试：?t=6.2&freeze=1 快进到第 6.2 秒并定格
