@@ -407,6 +407,8 @@
   var glints = [];       // 层环亮节点
 
   var dropTimer = 0;
+  var pointer = {x:0, y:0, tx:0, ty:0};
+  var bursts = [];
   /* ================= 构建 ================= */
   function build(){
     SEED = 9871;
@@ -414,6 +416,7 @@
     glints.length = 0;
     drops.length = 0;
     dust.length = 0;
+    bursts.length = 0;
     dropTimer = 0;
 
     var total = W < 720 ? 820 : (W < 1150 ? 1700 : 2250);
@@ -483,6 +486,28 @@
         tint: (rnd() * 3) | 0
       });
     }
+  }
+  function triggerBurst(x, y){
+    for (var i = 0; i < 72; i++){
+      var a = Math.random() * TAU, speed = 35 + Math.random() * 150;
+      bursts.push({x:x,y:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:0,max:.65+Math.random()*.8,size:.7+Math.random()*2.3});
+    }
+  }
+  function updateBursts(dt){
+    for (var i = bursts.length - 1; i >= 0; i--){
+      var b = bursts[i]; b.life += dt; b.vy += 32 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.life > b.max) bursts.splice(i, 1);
+    }
+  }
+  function drawBursts(){
+    if (!bursts.length) return;
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < bursts.length; i++){
+      var b = bursts[i], a = 1 - b.life / b.max;
+      ctx.globalAlpha = a * .9; ctx.fillStyle = b.life < .3 ? '#e9faff' : '#70c8ff';
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.size * a, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
   /* ================= 下坠光粒 ================= */
   function updateDrops(dt){
@@ -571,8 +596,9 @@
 
       p.tilt = tilt;
 
-      var tx = cx + Math.cos(ang) * rad;
-      var ty = cy + Math.sin(ang) * rad * tilt;
+      var parallax = clamp((time - 2.0) / 3.0, 0, 1);
+      var tx = cx + Math.cos(ang) * rad + pointer.x * (p.lf * 10 + 2) * parallax;
+      var ty = cy + Math.sin(ang) * rad * tilt + pointer.y * (p.lf * 7 + 2) * parallax;
 
       p.vx += (tx - p.x) * K * dt;
       p.vy += (ty - p.y) * K * dt;
@@ -776,6 +802,7 @@
     drawParts();
     drawGlints();
     drawDrops();
+    drawBursts();
     drawTop();
     drawDust(dt);
 
@@ -807,8 +834,12 @@
 
     if (!FROZEN) time += dt;
 
+    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 4.5);
+    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 4.5);
+
     updateParts(dt);
     updateDrops(dt);
+    updateBursts(dt);
     render(dt);
 
     requestAnimationFrame(loop);
@@ -816,12 +847,17 @@
 
   /* ================= 交互 ================= */
   var hint = document.getElementById('hint');
-  window.addEventListener('pointerdown', function(){
+  window.addEventListener('pointermove', function(e){
+    pointer.tx = (e.clientX / W - .5) * 2;
+    pointer.ty = (e.clientY / H - .5) * 2;
+  });
+  window.addEventListener('pointerdown', function(e){
     time = 0;
     spin = 0;
     lastT = 0;
     FROZEN = false;
     build();
+    triggerBurst(e.clientX, e.clientY);
     if (hint) hint.classList.add('gone');
   });
   window.addEventListener('resize', resize);
