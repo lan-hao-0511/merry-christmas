@@ -167,7 +167,7 @@
 </div>
 
 <canvas id="scene"></canvas>
-<audio id="bgMusic" src="audio-merry-christmas.mp3" autoplay loop preload="auto"></audio>
+<audio id="bgMusic" src="audio-merry-christmas.mp3" autoplay loop preload="auto" playsinline></audio>
 <button class="music-toggle" id="musicToggle" type="button">♫ 开启音乐</button>
 <div class="vignette"></div>
 <div class="brand">winter light studio</div>
@@ -441,7 +441,7 @@
     dropTimer = 0;
     deer.x = cx - treeR * 1.55; deer.y = baseY - 18; deer.vx = 0; deer.vy = 0; deer.phase = 0;
 
-    var total = W < 720 ? 820 : (W < 1150 ? 1700 : 2250);
+    var total = W < 720 ? 560 : (W < 1150 ? 1050 : 1400);
 
     // 各层半径
     var rads = [], sum = 0;
@@ -949,7 +949,7 @@
 
   /* ================= 尺寸 ================= */
   function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
     cv.width = Math.round(W * DPR);
@@ -997,7 +997,7 @@
   window.addEventListener('pointerdown', function(e){
     triggerHeart(e.clientX, e.clientY);
     triggerGift(e.clientX,e.clientY);
-    startMusic();
+    if(bgMusic && bgMusic.paused) startMusic();
     pointerScreen.x=e.clientX; pointerScreen.y=e.clientY; pointerScreen.active=true;
     deer.follow=true; deer.targetX=e.clientX+(e.clientX<deer.x?30:-30); deer.targetY=e.clientY-14;
     if (hint) hint.classList.add('gone');
@@ -1007,9 +1007,6 @@
     e.stopPropagation();
     if(bgMusic.paused) startMusic();
     else {bgMusic.pause();musicToggle.textContent='♫ 开启音乐';musicToggle.classList.remove('on');}
-  });
-  document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState==='visible' && musicStarted && bgMusic.paused) startMusic();
   });
   window.addEventListener('resize', resize);
 
