@@ -8,6 +8,7 @@
   :root{
     --bg:#04060c;
     --line:rgba(110,175,255,.09);
+    --ice:#bfe8ff;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:var(--bg)}
@@ -28,7 +29,8 @@
   .ide-bar{
     flex:0 0 46px; height:46px; display:flex; align-items:center; gap:18px;
     padding:0 18px; border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg, rgba(9,14,24,.95), rgba(4,7,13,.84));
+    background:linear-gradient(180deg, rgba(12,20,35,.92), rgba(4,7,13,.80));
+    box-shadow:0 8px 32px rgba(25,100,190,.08);
     position:relative; z-index:3;
   }
   .dots{display:flex; gap:7px; flex:0 0 auto}
@@ -89,8 +91,11 @@
   #scene{position:fixed; inset:0; z-index:5; display:block; pointer-events:none}
   .vignette{
     position:fixed; inset:0; z-index:6; pointer-events:none;
-    background:radial-gradient(78% 72% at 50% 46%, transparent 26%, rgba(3,6,12,.40) 68%, rgba(2,4,8,.88) 100%);
+    background:radial-gradient(78% 72% at 50% 46%, transparent 28%, rgba(3,6,12,.34) 68%, rgba(2,4,8,.86) 100%);
   }
+  .brand{position:fixed;left:22px;top:64px;z-index:8;pointer-events:none;display:flex;align-items:center;gap:10px;color:rgba(191,232,255,.68);font-size:10px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 0 18px rgba(75,170,255,.32)}
+  .brand::before{content:"";width:7px;height:7px;border-radius:50%;background:#8bdcff;box-shadow:0 0 16px #4db8ff}
+  .season{position:fixed;right:22px;top:64px;z-index:8;pointer-events:none;padding:7px 11px;border:1px solid rgba(137,207,255,.16);border-radius:999px;background:rgba(20,51,88,.20);color:rgba(178,220,255,.48);font-size:10px;letter-spacing:.16em;backdrop-filter:blur(10px)}
   .hint{
     position:fixed; left:50%; top:56px; transform:translateX(-50%); z-index:7;
     font-size:11px; letter-spacing:.22em; color:rgba(150,200,255,.34);
@@ -112,6 +117,7 @@
     font-weight:500; letter-spacing:.30em; color:#eaf6ff;
     text-shadow:0 0 9px rgba(140,210,255,.85), 0 0 26px rgba(55,135,255,.55), 0 0 58px rgba(30,90,220,.38);
   }
+  .caption small{display:block;margin-top:8px;text-align:center;font-size:10px;letter-spacing:.34em;color:rgba(146,196,240,.42);font-weight:400}
   @keyframes capIn{
     from{opacity:0; transform:translateX(-50%) translateY(8px)}
     to{opacity:.96; transform:translateX(-50%) translateY(0)}
@@ -124,6 +130,8 @@
     .terminal{display:none}
     .run{letter-spacing:.06em;font-size:10px}
     .hint{bottom:72px}
+    .brand{left:16px;top:58px;font-size:9px}
+    .season{right:16px;top:58px;font-size:9px;padding:6px 9px}
     .caption{font-size:13px; letter-spacing:.14em; bottom:34px; padding-left:.14em}
     .caption b{letter-spacing:.18em}
   }
@@ -156,8 +164,10 @@
 
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
+<div class="brand">winter light studio</div>
+<div class="season">DEC · 2026</div>
 <div class="hint" id="hint">点击画面 · 再看一次</div>
-<div class="caption">CHENG Yixuan <b>Merry Christmas</b></div>
+<div class="caption">CHENG Yixuan <b>Merry Christmas</b><small>愿每一束光，都落在你身边</small></div>
 
 <script>
 (function () {
