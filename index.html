@@ -411,8 +411,10 @@
 
   var dropTimer = 0;
   var pointer = {x:0, y:0, tx:0, ty:0};
+  var pointerScreen = {x:0,y:0,active:false};
   var bursts = [];
   var hearts = [];
+  var deer = {x:0,y:0,vx:0,vy:0,phase:0,follow:false,targetX:0,targetY:0};
   /* ================= 构建 ================= */
   function build(){
     SEED = 9871;
@@ -425,6 +427,7 @@
     bursts.length = 0;
     hearts.length = 0;
     dropTimer = 0;
+    deer.x = cx - treeR * 1.55; deer.y = baseY - 18; deer.vx = 0; deer.vy = 0; deer.phase = 0;
 
     var total = W < 720 ? 820 : (W < 1150 ? 1700 : 2250);
 
@@ -498,6 +501,31 @@
       var of = .12 + rnd()*.78, orad = treeR * Math.pow(1-of,.78) * (.72+rnd()*.24);
       ornaments.push({f:of,a:rnd()*TAU,r:orad,color:rnd()<.56?'#e64b54':'#f5bd55',phase:rnd()*TAU,size:2.3+rnd()*2.4});
     }
+  }
+  function updateDeer(dt){
+    deer.phase += dt * (deer.follow ? 8 : 4.5);
+    var orbitX = cx + Math.cos(time * .72 + 2.2) * treeR * 1.45;
+    var orbitY = baseY - 12 + Math.sin(time * 1.45) * 9;
+    var tx = deer.follow ? deer.targetX : orbitX, ty = deer.follow ? deer.targetY : orbitY;
+    deer.vx += (tx - deer.x) * dt * (deer.follow ? 5.5 : 2.2);
+    deer.vy += (ty - deer.y) * dt * (deer.follow ? 5.5 : 2.2);
+    deer.vx *= Math.pow(.08, dt); deer.vy *= Math.pow(.08, dt);
+    deer.x += deer.vx * dt; deer.y += deer.vy * dt;
+  }
+  function drawDeer(){
+    var jump = Math.abs(Math.sin(deer.phase)) * (deer.follow ? 13 : 8), scale = Math.max(0.72, Math.min(1.05, H/850));
+    var x=deer.x, y=deer.y-jump, dir=deer.vx < -2 ? -1 : 1;
+    ctx.save(); ctx.translate(x,y); ctx.scale(dir*scale,scale); ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=.24; ctx.fillStyle='#e3a34c'; ctx.beginPath();ctx.ellipse(0,23,42,7,0,0,TAU);ctx.fill();
+    ctx.strokeStyle='#d79543';ctx.lineWidth=3.2;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-17,8);ctx.lineTo(-18,29);ctx.moveTo(12,8);ctx.lineTo(16,29);ctx.moveTo(-4,10);ctx.lineTo(-2,29);ctx.moveTo(21,6);ctx.lineTo(25,27);ctx.stroke();
+    ctx.fillStyle='#a96832';ctx.beginPath();ctx.ellipse(0,0,25,15,-.08,0,TAU);ctx.fill();
+    ctx.fillStyle='#c8863d';ctx.beginPath();ctx.ellipse(21,-13,14,11,-.28,0,TAU);ctx.fill();
+    ctx.fillStyle='#efc477';ctx.beginPath();ctx.ellipse(30,-10,7,5,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#f5d38a'; for(var s=0;s<5;s++){var sx=-12+(s%2)*14, sy=-5+Math.floor(s/2)*7;ctx.beginPath();ctx.arc(sx,sy,2.1,0,TAU);ctx.fill();}
+    ctx.fillStyle='#7d4527';ctx.beginPath();ctx.arc(25,-15,1.7,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(36,-9,1.5,0,TAU);ctx.fill();
+    ctx.strokeStyle='#d5a25a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(15,-20);ctx.lineTo(10,-34);ctx.moveTo(20,-21);ctx.lineTo(26,-34);ctx.moveTo(10,-34);ctx.lineTo(5,-39);ctx.moveTo(10,-34);ctx.lineTo(13,-40);ctx.moveTo(26,-34);ctx.lineTo(31,-39);ctx.moveTo(26,-34);ctx.lineTo(25,-41);ctx.stroke();
+    ctx.restore(); ctx.globalAlpha=1;
   }
   function triggerBurst(x, y){
     for (var i = 0; i < 72; i++){
@@ -866,6 +894,7 @@
     drawDrops();
     drawBursts();
     drawHearts();
+    drawDeer();
     drawTop();
     drawDust(dt);
     drawSnow(dt);
@@ -905,6 +934,7 @@
     updateDrops(dt);
     updateBursts(dt);
     updateHearts(dt);
+    updateDeer(dt);
     render(dt);
 
     requestAnimationFrame(loop);
@@ -915,11 +945,17 @@
   window.addEventListener('pointermove', function(e){
     pointer.tx = (e.clientX / W - .5) * 2;
     pointer.ty = (e.clientY / H - .5) * 2;
+    pointerScreen.x=e.clientX; pointerScreen.y=e.clientY; pointerScreen.active=true;
+    var near=Math.hypot(e.clientX-deer.x,e.clientY-deer.y)<135;
+    deer.follow=near; if(near){deer.targetX=e.clientX+(e.clientX<deer.x?28:-28);deer.targetY=e.clientY-12;}
   });
   window.addEventListener('pointerdown', function(e){
     triggerHeart(e.clientX, e.clientY);
+    pointerScreen.x=e.clientX; pointerScreen.y=e.clientY; pointerScreen.active=true;
+    deer.follow=true; deer.targetX=e.clientX+(e.clientX<deer.x?30:-30); deer.targetY=e.clientY-14;
     if (hint) hint.classList.add('gone');
   });
+  window.addEventListener('pointerleave', function(){deer.follow=false;pointerScreen.active=false;});
   window.addEventListener('resize', resize);
 
   buildTiles();
