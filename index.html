@@ -570,6 +570,7 @@
   function startMusic(){
     if(!bgMusic)return;
     bgMusic.volume=.42;
+    bgMusic.loop=true;
     var attempt=bgMusic.play();
     if(attempt&&attempt.catch)attempt.catch(function(){});
     musicStarted=true;
@@ -996,6 +997,10 @@
 
   buildTiles();
   resize();
+  if(bgMusic) bgMusic.addEventListener('ended', function(){
+    bgMusic.currentTime=0;
+    startMusic();
+  });
   startMusic();
 
   // 调试：?t=6.2&freeze=1 快进到第 6.2 秒并定格
